@@ -1,0 +1,57 @@
+name: Build ZURYAT CHICKEN'S Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android-apk:
+    name: Build debug APK (Godot 4.3)
+    runs-on: ubuntu-24.04
+    container:
+      image: barichello/godot-ci:4.3
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Prepare Godot export templates
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p "$HOME/.local/share/godot/export_templates" "$HOME/.config"
+          if [ ! -d "$HOME/.config/godot" ] && [ -d /root/.config/godot ]; then
+            cp -a /root/.config/godot "$HOME/.config/"
+          fi
+          if [ ! -d "$HOME/.local/share/godot/export_templates/4.3.stable" ] && [ -d /root/.local/share/godot/export_templates/4.3.stable ]; then
+            cp -a /root/.local/share/godot/export_templates/4.3.stable "$HOME/.local/share/godot/export_templates/"
+          fi
+          test -d "$HOME/.local/share/godot/export_templates/4.3.stable"
+
+      - name: Import project resources
+        shell: bash
+        run: godot --headless --editor --path . --quit
+
+      - name: Export Android APK
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p build/android
+          godot --headless --path . --export-debug "Android APK" build/android/ZURYAT-CHICKENS-debug.apk
+          test -s build/android/ZURYAT-CHICKENS-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZURYAT-CHICKENS-Android-APK
+          path: build/android/ZURYAT-CHICKENS-debug.apk
+          if-no-files-found: error
+          retention-days: 14
