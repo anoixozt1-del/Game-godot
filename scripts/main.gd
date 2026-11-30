@@ -218,7 +218,7 @@ func _notify(message: String) -> void:
 func _on_feed() -> void:
 	sim.start_feed(); _notify("Iým paýlaýjy işe başlady")
 func _on_sell() -> void:
-	var count := sim.sell(90.0); _notify("%d gap ýumurtga satyldy" % count if count > 0 else "Satmak üçin 30 ýumurtga gerek")
+	var count: int = sim.sell(90.0); _notify("%d gap ýumurtga satyldy" % count if count > 0 else "Satmak üçin 30 ýumurtga gerek")
 func _on_buy_feed() -> void:
 	if sim.can_buy_feed():
 		sim.buy_feed(); _notify("Silo iým bilen dolduryldy")
