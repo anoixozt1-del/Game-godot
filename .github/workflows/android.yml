@@ -36,6 +36,33 @@ jobs:
           fi
           test -d "$HOME/.local/share/godot/export_templates/4.3.stable"
 
+      - name: Setup Android SDK, JDK and debug keystore
+        shell: bash
+        run: |
+          set -eux
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/lib/android-sdk}}"
+          JAVA_BIN="$(readlink -f "$(which java)")"
+          JDK="$(dirname "$(dirname "$JAVA_BIN")")"
+          echo "SDK=$SDK"; echo "JDK=$JDK"
+          ls "$SDK" || true
+          ls "$HOME/.local/share/godot/export_templates/4.3.stable" | grep -i android || true
+          keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android \
+            -keystore "$HOME/debug.keystore" -storepass android \
+            -dname "CN=Android Debug,O=Android,C=US" -validity 9999 -deststoretype pkcs12
+          godot --headless --editor --path . --quit || true
+          mkdir -p "$HOME/.config/godot"
+          CFG="$HOME/.config/godot/editor_settings-4.3.tres"
+          if [ ! -f "$CFG" ]; then printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\n' > "$CFG"; fi
+          sed -i '/^export\/android\/android_sdk_path/d; /^export\/android\/java_sdk_path/d; /^export\/android\/debug_keystore/d' "$CFG"
+          {
+            echo "export/android/android_sdk_path = \"$SDK\""
+            echo "export/android/java_sdk_path = \"$JDK\""
+            echo "export/android/debug_keystore = \"$HOME/debug.keystore\""
+            echo "export/android/debug_keystore_user = \"androiddebugkey\""
+            echo "export/android/debug_keystore_pass = \"android\""
+          } >> "$CFG"
+          tail -8 "$CFG"
+
       - name: Import project resources
         shell: bash
         run: godot --headless --editor --path . --quit
@@ -45,7 +72,7 @@ jobs:
         run: |
           set -euxo pipefail
           mkdir -p build/android
-          godot --headless --path . --export-debug "Android APK" build/android/ZURYAT-CHICKENS-debug.apk
+          godot --headless --verbose --path . --export-debug "Android APK" build/android/ZURYAT-CHICKENS-debug.apk
           test -s build/android/ZURYAT-CHICKENS-debug.apk
 
       - name: Upload APK artifact
@@ -55,3 +82,4 @@ jobs:
           path: build/android/ZURYAT-CHICKENS-debug.apk
           if-no-files-found: error
           retention-days: 14
+
