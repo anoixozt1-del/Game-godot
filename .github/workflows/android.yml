@@ -46,6 +46,12 @@ jobs:
           echo "SDK=$SDK"; echo "JDK=$JDK"
           ls "$SDK" || true
           ls "$HOME/.local/share/godot/export_templates/4.3.stable" | grep -i android || true
+          ls "$SDK/build-tools" "$SDK/platforms" "$SDK/cmdline-tools" || true
+          SM="$(ls -d "$SDK"/cmdline-tools/*/bin/sdkmanager | head -1)"
+          echo "sdkmanager=$SM"
+          yes | "$SM" --sdk_root="$SDK" --licenses > /dev/null || true
+          "$SM" --sdk_root="$SDK" "platforms;android-34" "build-tools;34.0.0"
+          ls "$SDK/build-tools" "$SDK/platforms"
           keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android \
             -keystore "$HOME/debug.keystore" -storepass android \
             -dname "CN=Android Debug,O=Android,C=US" -validity 9999 -deststoretype pkcs12
@@ -82,4 +88,3 @@ jobs:
           path: build/android/ZURYAT-CHICKENS-debug.apk
           if-no-files-found: error
           retention-days: 14
-
