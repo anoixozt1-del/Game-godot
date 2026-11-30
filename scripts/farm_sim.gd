@@ -100,13 +100,13 @@ func step_world(dt_min: float) -> void:
 	for i in range(SEGS): trough[i] = maxf(0.0, trough[i] - dec) if trough[i] > 0.0 else 0.0
 	feed_sat += ((1.0 if mean_trough() > 0.03 else 0.0) - feed_sat) * (1.0 - exp(-dt_min / 120.0))
 	var t_score := maxf(0.0, absf(in_temp - 23.0) - 2.5)
-	var f_t := clamp(1.0 - 0.06 * t_score, 0.2, 1.0)
-	var f_a := clamp(1.0 - maxf(0.0, ammonia - 20.0) * 0.012, 0.3, 1.0)
+	var f_t := clampf(1.0 - 0.06 * t_score, 0.2, 1.0)
+	var f_a := clampf(1.0 - maxf(0.0, ammonia - 20.0) * 0.012, 0.3, 1.0)
 	lay_rate = 0.93 * f_t * f_a * (0.3 + 0.7 * feed_sat) * (0.2 + 0.8 * water_sat) * (0.5 + 0.5 * health)
 	var laid := alive * lay_rate / 1440.0 * dt_min
 	eggs += laid
 	eggs_today += laid
-	var h_target := clamp(minf(1.0, minf(f_t / 0.85, minf(f_a / 0.9, minf(0.4 + 0.6 * feed_sat, 0.1 + 0.9 * water_sat)))), 0.0, 1.0)
+	var h_target := clampf(minf(1.0, minf(f_t / 0.85, minf(f_a / 0.9, minf(0.4 + 0.6 * feed_sat, 0.1 + 0.9 * water_sat)))), 0.0, 1.0)
 	health += (h_target - health) * (1.0 - exp(-dt_min / 600.0))
 	if health < 0.6: alive = maxf(0.0, alive - alive * (0.6 - health) * 0.02 / 1440.0 * dt_min)
 
